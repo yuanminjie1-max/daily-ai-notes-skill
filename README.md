@@ -9,7 +9,7 @@
   - **阶段一**：优先读取本地导出目录，无文件时自动调用浏览器扫描各平台今日对话（仅读首尾摘要，极省 Token），弹出**可点击多选框**供你勾选。
   - **阶段二**：仅拉取你勾选条目的完整上下文，深度提炼核心结论、公式、表格、代码片段与易错点。
 - **自动主题分类归档**：自动扫描笔记根目录已有文件夹，优先复用已有分类（如 `Python`、`数据结构`），新主题自动创建简洁目录，并在完成后逐条汇报归入的**分类文件夹**与**完整路径**。
-- **跨客户端兼容**：标准 `SKILL.md` 渐进式披露结构，支持 **Antigravity**、**Claude Code**、**Cursor**、**Codex**、**Gemini CLI** 等支持 Agent Skills 的客户端。
+- **跨客户端兼容**：标准 `SKILL.md`（kebab-case 单层目录 + 渐进式披露），原生适配 **DeepSeek Harness (`dsh`)**、**Antigravity**、**Claude Code**、**Cursor**、**Codex**、**Gemini CLI** 等支持 Agent Skills 的客户端。
 
 ## 目录结构
 
@@ -22,6 +22,7 @@ daily-ai-notes-skill/
         ├── SKILL.md                        # 主技能指令（渐进式披露入口）
         ├── references/
         │   ├── platforms.md                # 多模型平台入口、今日定位与滚动拉取策略
+        │   ├── deepseek-harness.md         # DeepSeek Harness (dsh) 专属适配与 MCP 指南
         │   └── note-template.md            # 自动分类规则、Markdown 模板与汇报格式
         └── examples/
             └── sample-daily-note.md        # 实际生成的分类笔记示例
@@ -37,7 +38,24 @@ git clone https://github.com/yuanminjie1-max/daily-ai-notes-skill.git
 
 然后按你使用的 Agent 客户端，将 `skills/daily-ai-notes` 文件夹复制到对应的全局技能目录即可：
 
-### 1. Antigravity
+### 1. DeepSeek Harness (`dsh`)
+
+DeepSeek Harness 仅扫描 `skills/` 下的第一级直接子目录（kebab-case），支持全局 `~/.agents/skills/`、`$DSH_HOME/skills/`（默认 `~/.dsh/skills/`）或项目内 `.dsh/skills/`：
+
+- **Windows (PowerShell，全局推荐)**：
+  ```powershell
+  New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
+  Copy-Item -Recurse -Force ".\daily-ai-notes-skill\skills\daily-ai-notes" "$HOME\.agents\skills\"
+  ```
+- **macOS / Linux（全局推荐）**：
+  ```bash
+  mkdir -p ~/.agents/skills
+  cp -r ./daily-ai-notes-skill/skills/daily-ai-notes ~/.agents/skills/
+  ```
+- **生效与调用**：复制后请**重启 `dsh` 或新开 Session**，在命令面板输入 `/daily-ai-notes` 或直接对话触发。
+- **网页/本地适配**：在 DSH 中挂载 Playwright MCP（如 `@deepseek-ai/dsh-experimental-browser-use-playwright-mcp`，推荐 `attach` 模式复用已登录浏览器）即可读取网页历史；也可直接汇总 `$DSH_HOME` 下的今日 DSH 本地会话。详见 [`references/deepseek-harness.md`](./skills/daily-ai-notes/references/deepseek-harness.md)。
+
+### 2. Antigravity
 
 - **Windows (PowerShell)**：
   ```powershell
@@ -50,7 +68,7 @@ git clone https://github.com/yuanminjie1-max/daily-ai-notes-skill.git
   cp -r ./daily-ai-notes-skill/skills/daily-ai-notes ~/.gemini/config/skills/
   ```
 
-### 2. Claude Code
+### 3. Claude Code
 
 - **Windows (PowerShell)**：
   ```powershell
@@ -63,7 +81,7 @@ git clone https://github.com/yuanminjie1-max/daily-ai-notes-skill.git
   cp -r ./daily-ai-notes-skill/skills/daily-ai-notes ~/.claude/skills/
   ```
 
-### 3. Cursor / Codex / Gemini CLI（项目级或全局）
+### 4. Cursor / Codex / Gemini CLI（项目级或全局）
 
 - **Cursor**：复制到 `~/.cursor/skills/daily-ai-notes` 或项目内 `.cursor/skills/daily-ai-notes`。
 - **Codex**：复制到 `~/.codex/skills/daily-ai-notes` 或项目内 `.agents/skills/daily-ai-notes`。

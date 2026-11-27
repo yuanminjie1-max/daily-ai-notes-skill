@@ -2,10 +2,11 @@
 name: daily-ai-notes
 description: >-
   Summarize and distill today's conversations across multiple AI platforms
-  (Google Gemini, DeepSeek, and extensible chat platforms) into auto-categorized
-  local Markdown knowledge base notes after interactive user selection.
+  (Google Gemini, DeepSeek, DeepSeek Harness local sessions, and extensible chat platforms)
+  into auto-categorized local Markdown knowledge base notes after user selection.
+  Compatible with Antigravity, DeepSeek Harness (dsh), Claude Code, Cursor, and Codex.
   Activate when the user asks to "整理今天的 AI 对话", "汇总今天和 Gemini/DeepSeek 的聊天",
-  "生成每日复盘笔记", "daily ai notes", or triggers daily-ai-notes.
+  "生成每日复盘笔记", "daily ai notes", or invokes /daily-ai-notes.
 ---
 
 # Daily AI Notes（多模型每日对话整理与分类归档）
@@ -29,14 +30,15 @@ description: >-
 
 ### 1. 确定扫描范围与数据源
 按用户指定的平台（未指定则默认扫描全部启用平台），逐一获取**今日（`YYYY-MM-DD`）**的对话记录：
-1. **本地导出优先**：先扫描本地原始导出目录（如 `AI_Raw/<平台>/` 或 `AI_Raw/`）中修改日期为今日的导出文件。
-2. **内置浏览器兜底**：若某平台无今日本地文件，使用浏览器工具访问对应平台网页（详细入口、日期识别与滚动策略见 [platforms.md](./references/platforms.md)）：
+1. **本地导出优先**：先扫描本地原始导出目录（如 `AI_Raw/<平台>/` 或 `AI_Raw/`）中修改日期为今日的导出文件；若运行于 **DeepSeek Harness (`dsh`)** 且用户希望纳入本地会话，可一并扫描 `$DSH_HOME`（默认 `~/.dsh/`）下的今日会话记录（详见 [deepseek-harness.md](./references/deepseek-harness.md)）。
+2. **浏览器工具兜底**：若某平台无今日本地文件，调用当前客户端可用的浏览器能力（Antigravity 内置 `browser` 子代理、DeepSeek Harness 挂载的 Playwright MCP，或其他浏览器 MCP）访问对应平台网页（详细入口、日期识别与滚动策略见 [platforms.md](./references/platforms.md)）：
    - 若某平台未登录，暂停并提示用户在浏览器面板中完成登录，用户确认后再继续读取（切勿跳过或伪造数据）。
+   - 若当前运行环境未启用浏览器工具，则直接提示用户将对话导出至本地 `AI_Raw/` 目录或启用浏览器 MCP（如 DSH 的 Playwright MCP）。
    - **低消耗摘要策略**：阶段一仅读取今日每条对话的**来源平台、标题、URL、首条提问与结尾核心结论**，不要在阶段一拉取冗长全量上下文。
 
 ### 2. 合并生成摘要并发起勾选
 1. 将所有平台今日对话合并去重，每条浓缩为：`[平台标签] 核心标题 — 30字以内一句话摘要`。
-2. **优先使用交互式多选控件**（如 Antigravity 的 `ask_question` 且 `is_multi_select: true`）弹出可点击勾选清单；若当前 Agent 客户端不支持交互式多选弹窗，则退回输出标准 Markdown 清单并等待用户回复编号或“确认”：
+2. **优先使用交互式多选控件**（如 Antigravity 的 `ask_question` 且 `is_multi_select: true`）弹出可点击勾选清单；若当前客户端（如 DeepSeek Harness `dsh` Web UI / 终端 CLI 等）未提供多选弹窗工具，则输出编号清晰的 Markdown 清单并暂停，提示用户回复需要保留的编号（如 `1, 3`）或“全选”：
    ```markdown
    ### 📅 今日 AI 对话汇总（请选择需要归档的条目）
    - [ ] **1. [Gemini] 对话标题** — 一句话核心摘要
